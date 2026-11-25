@@ -10,28 +10,6 @@ const PORT = 3000;
 // Middleware para interpretar JSON
 app.use(express.json());
 
-// Base de datos temporal (memoria)
-let productos = [
-    {
-        id: 1,
-        nombre: 'Notebook',
-        precio: 599990,
-        stock: 5
-    },
-    {
-        id: 2,
-        nombre: 'Mouse',
-        precio: 15990,
-        stock: 20
-    },
-    {
-        id: 3,
-        nombre: 'Teclado',
-        precio: 25990,
-        stock: 15
-    }
-];
-
 // Endpoint GET: saludo
 app.get('/api/saludo', (req, res) => {
     res.json({
@@ -42,12 +20,25 @@ app.get('/api/saludo', (req, res) => {
 });
 
 // Endpoint GET: obtener productos
-app.get('/api/productos', (req, res) => {
-    res.json(productos);
+app.get('/api/productos', async (req, res) => {
+    try {
+        const resultado = await pool.query(
+            'SELECT * FROM productos ORDER BY id ASC'
+        );
+
+        res.json(resultado.rows);
+
+    } catch (error) {
+        console.error('Error al obtener productos:', error.message);
+
+        res.status(500).json({
+            error: 'Error al obtener los productos'
+        });
+    }
 });
 
 // Endpoint POST: crear producto
-app.post('/api/productos', (req, res) => {
+app.post('/api/productos', async (req, res) => {
 
     const { nombre, precio, stock } = req.body;
 
