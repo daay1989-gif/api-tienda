@@ -1,7 +1,10 @@
-
 import express from 'express';
+import { pool } from './db.js';
 
 const app = express();
+
+app.use(express.json());
+
 const PORT = 3000;
 
 // Middleware para interpretar JSON
@@ -153,6 +156,23 @@ app.delete('/api/productos/:id', (req, res) => {
 
 });
 
+app.get('/api/probar-db', async (req, res) => {
+    try {
+        const resultado = await pool.query('SELECT NOW()');
+
+        res.json({
+            mensaje: 'Conexión exitosa con PostgreSQL',
+            fecha: resultado.rows[0].now
+        });
+
+    } catch (error) {
+        console.error('Error al conectar con PostgreSQL:', error.message);
+
+        res.status(500).json({
+            error: 'No se pudo conectar con la base de datos'
+        });
+    }
+});
 
 // Iniciar servidor
 app.listen(PORT, () => {
