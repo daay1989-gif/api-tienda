@@ -1,16 +1,13 @@
+
 import express from 'express';
-import { pool } from './db.js';
-
-const app = express();
-
-app.use(express.json());
+import { pool } from './src/config/db.js';
+import app from './src/app.js';
 
 const PORT = 3000;
 
-// Middleware para interpretar JSON
 app.use(express.json());
 
-// Endpoint GET: saludo
+// GET: saludo
 app.get('/api/saludo', (req, res) => {
     res.json({
         mensaje: 'Mi primera API REST',
@@ -19,7 +16,7 @@ app.get('/api/saludo', (req, res) => {
     });
 });
 
-// Endpoint GET: obtener productos
+// GET: obtener todos los productos
 app.get('/api/productos', async (req, res) => {
     try {
         const resultado = await pool.query(
@@ -30,123 +27,162 @@ app.get('/api/productos', async (req, res) => {
 
     } catch (error) {
         console.error('Error al obtener productos:', error.message);
-
         res.status(500).json({
             error: 'Error al obtener los productos'
         });
     }
 });
 
-// Endpoint POST: crear producto
+// POST: crear un producto
 app.post('/api/productos', async (req, res) => {
+    try {
+        const { nombre, precio, stock } = req.body;
 
-    const { nombre, precio, stock } = req.body;
+        // Validar nombre
+        if (!nombre || typeof nombre !== 'string' || !nombre.trim()) {
+            return res.status(400).json({
+                error: 'El nombre es obligatorio'
+            });
+        }
 
-    // Validar datos
-    if (
-        typeof nombre !== 'string' ||
-        nombre.trim() === '' ||
-        typeof precio !== 'number' ||
-        !Number.isFinite(precio) ||
-        precio <= 0 ||
-        !Number.isInteger(stock) ||
-        stock < 0
-    ) {
-        return res.status(400).json({
-            mensaje: 'Datos del producto inválidos'
+        // Validar precio
+        if (typeof precio !== 'number' ||
+            !Number.isFinite(precio) ||
+            precio <= 0) {
+            return res.status(400).json({
+                error: 'El precio debe ser un número mayor que cero'
+            });
+        }
+
+        // Validar stock
+        if (!Number.isInteger(stock) || stock < 0) {
+            return res.status(400).json({
+                error: 'El stock debe ser un número entero igual o mayor que cero'
+            });
+        }
+
+        // Insertar producto en PostgreSQL
+        const resultado = await pool.query(
+            `INSERT INTO productos (nombre, precio, stock)
+             VALUES ($1, $2, $3)
+             RETURNING *`,
+            [nombre.trim(), precio, stock]
+        );
+
+        res.status(201).json(resultado.rows[0]);
+
+    } catch (error) {
+        console.error('Error al crear producto:', error.message);
+        res.status(500).json({
+            error: 'Error al crear el producto'
         });
     }
-
-    // Crear nuevo producto
-    const nuevoProducto = {
-        id: productos.length > 0
-            ? Math.max(...productos.map(p => p.id)) + 1
-            : 1,
-        nombre: nombre.trim(),
-        precio,
-        stock
-    };
-
-    // Guardar en el arreglo
-    productos.push(nuevoProducto);
-
-    // Responder al cliente
-    res.status(201).json({
-        mensaje: 'Producto creado correctamente',
-        producto: nuevoProducto
-    });
 });
 
+// PUT: actualizar un producto
+app.put('/api/productos/:id', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { nombre, precio, stock } = req.body;
 
-// Endpoint PUT: actualizar un producto//
-app.put('/api/productos/:id', (req, res) => {
+        // Validar ID
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                error: 'El ID debe ser un número entero positivo'
+            });
+        }
 
-    const id = Number(req.params.id);
+        // Validar nombre
+        if (!nombre || typeof nombre !== 'string' || !nombre.trim()) {
+            return res.status(400).json({
+                error: 'El nombre es obligatorio'
+            });
+        }
 
-    const { nombre, precio, stock } = req.body;
+        // Validar precio
+        if (typeof precio !== 'number' ||
+            !Number.isFinite(precio) ||
+            precio <= 0) {
+            return res.status(400).json({
+                error: 'El precio debe ser un número mayor que cero'
+            });
+        }
 
-    // Buscar el producto
-    const producto = productos.find(p => p.id === id);
+        // Validar stock
+        if (!Number.isInteger(stock) || stock < 0) {
+            return res.status(400).json({
+                error: 'El stock debe ser un número entero igual o mayor que cero'
+            });
+        }
 
-    // Comprobar si existe
-    if (!producto) {
-        return res.status(404).json({
-            mensaje: 'Producto no encontrado'
+        // Actualizar producto en PostgreSQL
+        const resultado = await pool.query(
+            `UPDATE productos
+             SET nombre = $1, precio = $2, stock = $3
+             WHERE id = $4
+             RETURNING *`,
+            [nombre.trim(), precio, stock, id]
+        );
+
+        // Comprobar si existe el producto
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({
+                error: 'Producto no encontrado'
+            });
+        }
+
+        res.json({
+            mensaje: 'Producto actualizado correctamente',
+            producto: resultado.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Error al actualizar producto:', error.message);
+        res.status(500).json({
+            error: 'Error al actualizar el producto'
         });
     }
-
-    // Validar los datos
-    if (
-        typeof nombre !== 'string' ||
-        nombre.trim() === '' ||
-        typeof precio !== 'number' ||
-        !Number.isFinite(precio) ||
-        precio <= 0 ||
-        !Number.isInteger(stock) ||
-        stock < 0
-    ) {
-        return res.status(400).json({
-            mensaje: 'Datos del producto inválidos'
-        });
-    }
-
-    // Actualizar producto
-    producto.nombre = nombre.trim();
-    producto.precio = precio;
-    producto.stock = stock;
-
-    res.json({
-        mensaje: 'Producto actualizado correctamente',
-        producto
-    });
-
 });
 
+// DELETE: eliminar un producto
+app.delete('/api/productos/:id', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
 
-// Endpoint DELETE: eliminar un producto
-app.delete('/api/productos/:id', (req, res) => {
+        // Validar ID
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                error: 'El ID debe ser un número entero positivo'
+            });
+        }
 
-    const id = Number(req.params.id);
+        // Eliminar producto de PostgreSQL
+        const resultado = await pool.query(
+            'DELETE FROM productos WHERE id = $1 RETURNING *',
+            [id]
+        );
 
-    // Buscar la posición del producto
-    const indice = productos.findIndex(p => p.id === id);
+        // Comprobar si existe el producto
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({
+                error: 'Producto no encontrado'
+            });
+        }
 
-    // Comprobar si existe
-    if (indice === -1) {
-        return res.status(404).json({
-            mensaje: 'Producto no encontrado'
+        res.json({
+            mensaje: 'Producto eliminado correctamente',
+            producto: resultado.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Error al eliminar producto:', error.message);
+        res.status(500).json({
+            error: 'Error al eliminar el producto'
         });
     }
-
-    // Eliminar producto
-    productos.splice(indice, 1);
-
-    res.json({
-        mensaje: 'Producto eliminado correctamente'
-    });
-
 });
 
+// GET: comprobar conexión con PostgreSQL
 app.get('/api/probar-db', async (req, res) => {
     try {
         const resultado = await pool.query('SELECT NOW()');
@@ -158,14 +194,37 @@ app.get('/api/probar-db', async (req, res) => {
 
     } catch (error) {
         console.error('Error al conectar con PostgreSQL:', error.message);
-
         res.status(500).json({
             error: 'No se pudo conectar con la base de datos'
         });
     }
 });
 
-// Iniciar servidor
-app.listen(PORT, () => {
-    console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+// Middleware para rutas inexistentes
+app.use((req, res) => {
+    res.status(404).json({
+        error: 'Ruta no encontrada'
+    });
 });
+
+// Middleware para manejar errores
+app.use((err, req, res, next) => {
+    console.error('Error:', err.message);
+
+    const status = err.status || err.statusCode || 500;
+
+    res.status(status).json({
+        error: status === 500
+            ? 'Error interno del servidor'
+            : err.message
+    });
+});
+
+// Iniciar servidor
+app.listen(process.env.PORT || 3000, () => {
+    console.log(`Servidor ejecutándose en http://localhost:${process.env.PORT || 3000}`);
+});
+
+
+
+
