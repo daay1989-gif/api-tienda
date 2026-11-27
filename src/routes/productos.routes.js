@@ -1,5 +1,6 @@
 
 import express from 'express';
+import { validarProducto } from '../middlewares/validarProducto.js';
 
 import {
     obtenerProductos,
@@ -14,8 +15,8 @@ const router = express.Router();
 // Rutas de productos
 router.get('/', obtenerProductos);
 router.get('/:id', obtenerProductoPorId);
-router.post('/', crearProducto);
-router.put('/:id', actualizarProducto);
+router.post('/', validarProducto,crearProducto);
+router.put('/:id', validarProducto, actualizarProducto);
 router.delete('/:id', eliminarProducto);
 
 export default router; 
