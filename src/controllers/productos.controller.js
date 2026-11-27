@@ -55,27 +55,10 @@ export const obtenerProductoPorId = async (req, res) => {
 
 
 // POST: Crear un producto
+
 export const crearProducto = async (req, res) => {
     try {
         const { nombre, precio, stock } = req.body;
-
-        if (!nombre || typeof nombre !== 'string' || !nombre.trim()) {
-            return res.status(400).json({
-                error: 'El nombre es obligatorio'
-            });
-        }
-
-        if (typeof precio !== 'number' || !Number.isFinite(precio) || precio <= 0) {
-            return res.status(400).json({
-                error: 'El precio debe ser un número mayor que cero'
-            });
-        }
-
-        if (!Number.isInteger(stock) || stock < 0) {
-            return res.status(400).json({
-                error: 'El stock debe ser un número entero igual o mayor que cero'
-            });
-        }
 
         const resultado = await pool.query(
             `INSERT INTO productos (nombre, precio, stock)
@@ -96,29 +79,18 @@ export const crearProducto = async (req, res) => {
 };
 
 
+
 // PUT: Actualizar un producto
+
 export const actualizarProducto = async (req, res) => {
     try {
         const id = Number(req.params.id);
         const { nombre, precio, stock } = req.body;
 
+        // Validar ID
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 error: 'El ID debe ser un número entero positivo'
-            });
-        }
-
-        if (
-            typeof nombre !== 'string' ||
-            !nombre.trim() ||
-            typeof precio !== 'number' ||
-            !Number.isFinite(precio) ||
-            precio <= 0 ||
-            !Number.isInteger(stock) ||
-            stock < 0
-        ) {
-            return res.status(400).json({
-                error: 'Datos del producto inválidos'
             });
         }
 
@@ -146,6 +118,7 @@ export const actualizarProducto = async (req, res) => {
         });
     }
 };
+
 
 
 // DELETE: Eliminar un producto
