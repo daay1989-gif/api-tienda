@@ -1,6 +1,18 @@
 
 export const validarProducto = (req, res, next) => {
 
+    // Validar que el cuerpo sea un objeto JSON
+    if (
+        !req.body ||
+        typeof req.body !== 'object' ||
+        Array.isArray(req.body) ||
+        Object.keys(req.body).length === 0
+    ) {
+        return res.status(400).json({
+            error: 'El cuerpo de la solicitud debe contener un objeto JSON válido'
+        });
+    }    
+
     const { nombre, precio, stock } = req.body;
 
     // Validar nombre
