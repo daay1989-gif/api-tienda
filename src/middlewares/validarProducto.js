@@ -28,6 +28,28 @@ export const validarProducto = (req, res, next) => {
         });
     }
 
+    // Validar máximo de dos decimales
+    if (Math.round(precio * 100) !== Math.round(precio * 100) || !Number.isInteger(precio * 100)) {
+        return res.status(400).json({
+            error: 'El precio no puede tener más de dos decimales'
+        });
+    }
+
+    // Validar límite de NUMERIC(12, 2)
+    if (precio >= 10000000000) {
+        return res.status(400).json({
+            error: 'El precio supera el máximo permitido'
+        });
+    }
+
+
+    if (Math.abs(precio * 100 - Math.round(precio * 100)) > 0.000001) {
+        return res.status(400).json({
+            error: 'El precio no puede tener más de dos decimales'
+        });
+    }
+
+
     // Validar stock
     if (!Number.isInteger(stock) || stock < 0) {
         return res.status(400).json({
