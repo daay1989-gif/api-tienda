@@ -13,6 +13,22 @@ export const validarProducto = (req, res, next) => {
         });
     }    
 
+        // Validar propiedades permitidas
+    const propiedadesPermitidas = ['nombre', 'precio', 'stock'];
+
+    const propiedadesRecibidas = Object.keys(req.body);
+
+    const propiedadesDesconocidas = propiedadesRecibidas.filter(
+        propiedad => !propiedadesPermitidas.includes(propiedad)
+    );
+
+    if (propiedadesDesconocidas.length > 0) {
+        return res.status(400).json({
+            error: 'Se enviaron propiedades no permitidas',
+            propiedades: propiedadesDesconocidas
+        });
+    }
+
     const { nombre, precio, stock } = req.body;
 
     // Validar nombre
