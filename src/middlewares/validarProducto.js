@@ -49,13 +49,19 @@ export const validarProducto = (req, res, next) => {
         });
     }
 
-
     // Validar stock
     if (!Number.isInteger(stock) || stock < 0) {
         return res.status(400).json({
             error: 'El stock debe ser un número entero igual o mayor que cero'
         });
-    } 
+    }
+
+    // Validar límite máximo del stock
+    if (stock > 2147483647) {
+        return res.status(400).json({
+            error: 'El stock supera el máximo permitido'
+        });
+    }
 
     // Si los datos son correctos, continuar
     next();
