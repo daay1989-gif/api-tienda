@@ -1,7 +1,7 @@
-
 import express from 'express';
 import { pool } from './config/db.js';
 import productosRoutes from './routes/productos.routes.js';
+import { manejarErrores } from './middlewares/manejarErrores.js';
 
 const app = express();
 
@@ -44,17 +44,8 @@ app.use((req, res) => {
     });
 });
 
-// Manejo de errores
-app.use((err, req, res, next) => {
-    console.error('Error:', err.message);
 
-    const status = err.status || err.statusCode || 500;
-
-    res.status(status).json({
-        error: status === 500
-            ? 'Error interno del servidor'
-            : err.message
-    });
-});
+// Manejo centralizado de errores
+app.use(manejarErrores);
 
 export default app;

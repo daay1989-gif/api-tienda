@@ -2,7 +2,7 @@
 import { pool } from '../config/db.js';
 
 // GET: Obtener todos los productos
-export const obtenerProductos = async (req, res) => {
+export const obtenerProductos = async (req, res, next) => {
     try {
         const resultado = await pool.query(
             'SELECT * FROM productos ORDER BY id ASC'
@@ -11,25 +11,15 @@ export const obtenerProductos = async (req, res) => {
         res.json(resultado.rows);
 
     } catch (error) {
-        console.error('Error al obtener productos:', error.message);
-
-        res.status(500).json({
-            error: 'Error al obtener los productos'
-        });
+        next(error);
     }
 };
 
 
 // GET: Obtener un producto por su ID
-export const obtenerProductoPorId = async (req, res) => {
+export const obtenerProductoPorId = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
-
-        if (!Number.isInteger(id) || id <= 0) {
-            return res.status(400).json({
-                error: 'El ID debe ser un número entero positivo'
-            });
-        }
 
         const resultado = await pool.query(
             'SELECT * FROM productos WHERE id = $1',
@@ -45,18 +35,14 @@ export const obtenerProductoPorId = async (req, res) => {
         res.json(resultado.rows[0]);
 
     } catch (error) {
-        console.error('Error al obtener producto:', error.message);
-
-        res.status(500).json({
-            error: 'Error al obtener el producto'
-        });
+        next(error);
     }
 };
 
 
 // POST: Crear un producto
 
-export const crearProducto = async (req, res) => {
+export const crearProducto = async (req, res, next) => {
     try {
         const { nombre, precio, stock } = req.body;
 
@@ -70,11 +56,7 @@ export const crearProducto = async (req, res) => {
         res.status(201).json(resultado.rows[0]);
 
     } catch (error) {
-        console.error('Error al crear producto:', error.message);
-
-        res.status(500).json({
-            error: 'Error al crear el producto'
-        });
+        next(error);
     }
 };
 
@@ -82,17 +64,10 @@ export const crearProducto = async (req, res) => {
 
 // PUT: Actualizar un producto
 
-export const actualizarProducto = async (req, res) => {
+export const actualizarProducto = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
         const { nombre, precio, stock } = req.body;
-
-        // Validar ID
-        if (!Number.isInteger(id) || id <= 0) {
-            return res.status(400).json({
-                error: 'El ID debe ser un número entero positivo'
-            });
-        }
 
         const resultado = await pool.query(
             `UPDATE productos
@@ -111,26 +86,16 @@ export const actualizarProducto = async (req, res) => {
         res.json(resultado.rows[0]);
 
     } catch (error) {
-        console.error('Error al actualizar producto:', error.message);
-
-        res.status(500).json({
-            error: 'Error al actualizar el producto'
-        });
+        next(error);
     }
 };
 
 
-
 // DELETE: Eliminar un producto
-export const eliminarProducto = async (req, res) => {
+
+export const eliminarProducto = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
-
-        if (!Number.isInteger(id) || id <= 0) {
-            return res.status(400).json({
-                error: 'El ID debe ser un número entero positivo'
-            });
-        }
 
         const resultado = await pool.query(
             'DELETE FROM productos WHERE id = $1 RETURNING *',
@@ -149,10 +114,6 @@ export const eliminarProducto = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error al eliminar producto:', error.message);
-
-        res.status(500).json({
-            error: 'Error al eliminar el producto'
-        });
+        next(error);
     }
 };
