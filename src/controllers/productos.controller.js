@@ -104,23 +104,47 @@ export const obtenerProductos = async (req, res, next) => {
             }
         }
 
-        // Validar campo de ordenamiento
-        const camposPermitidos = ['id', 'nombre', 'precio', 'stock'];
-
-        if (!camposPermitidos.includes(ordenarPor)) {
+        
+        // Validar que los parámetros sean texto
+        if (typeof ordenarPor !== 'string' || typeof orden !== 'string') {
             return res.status(400).json({
-                error: 'Campo de ordenamiento no permitido'
+                error: 'Los parámetros de ordenamiento deben ser texto'
             });
         }
 
-        // Validar dirección del ordenamiento
-        const direccion = orden.toUpperCase();
 
-        if (!['ASC', 'DESC'].includes(direccion)) {
-            return res.status(400).json({
-                error: 'El orden debe ser ASC o DESC'
-            });
-        }
+    // Validar que los parámetros sean texto
+    if (typeof ordenarPor !== 'string' || typeof orden !== 'string') {
+        return res.status(400).json({
+            error: 'Los parámetros de ordenamiento deben ser texto'
+        });
+    }
+
+
+    // Validar que los parámetros sean texto
+    if (typeof ordenarPor !== 'string' || typeof orden !== 'string') {
+        return res.status(400).json({
+            error: 'Los parámetros de ordenamiento deben ser texto'
+        });
+    }
+
+    // Validar campo de ordenamiento
+    const camposPermitidos = ['id', 'nombre', 'precio', 'stock'];
+
+    if (!camposPermitidos.includes(ordenarPor)) {
+        return res.status(400).json({
+            error: 'Campo de ordenamiento no permitido'
+        });
+    }
+
+    // Validar dirección del ordenamiento
+    const direccion = orden.trim().toUpperCase();
+
+    if (!['ASC', 'DESC'].includes(direccion)) {
+        return res.status(400).json({
+            error: 'El orden debe ser ASC o DESC'
+        });
+    }
 
         
         // Consultar el total de productos que cumplen los filtros
