@@ -6,13 +6,15 @@ import { pool } from '../config/db.js';
 export const obtenerProductos = async (req, res, next) => {
     try {
         const {
-            nombre,
-            precioMin,
-            precioMax,
-            stock,
-            pagina = 1,
-            limite = 10
-        } = req.query;
+        nombre,
+        precioMin,
+        precioMax,
+        stock,
+        pagina = 1,
+        limite = 10,
+        ordenarPor = 'id',
+        orden = 'ASC'
+    } = req.query;
 
         // Validar paginación
         const numeroPagina = Number(pagina);
@@ -102,18 +104,59 @@ export const obtenerProductos = async (req, res, next) => {
             }
         }
 
+        // Validar campo de ordenamiento
+        const camposPermitidos = ['id', 'nombre', 'precio', 'stock'];
+
+        if (!camposPermitidos.includes(ordenarPor)) {
+            return res.status(400).json({
+                error: 'Campo de ordenamiento no permitido'
+            });
+        }
+
+        // Validar dirección del ordenamiento
+        const direccion = orden.toUpperCase();
+
+        if (!['ASC', 'DESC'].includes(direccion)) {
+            return res.status(400).json({
+                error: 'El orden debe ser ASC o DESC'
+            });
+        }
+
+        
+        // Consultar el total de productos que cumplen los filtros
+        const consultaConteo = consulta.replace(
+            'SELECT *',
+            'SELECT COUNT(*)'
+        );
+
+        const resultadoConteo = await pool.query(
+            consultaConteo,
+            valores
+        );
+
+        const total = Number(resultadoConteo.rows[0].count);
+
+        // Calcular el total de páginas
+        const totalPaginas = Math.ceil(total / cantidad);
+
         // Ordenar, limitar y paginar
-        consulta += ` ORDER BY id ASC LIMIT $${valores.length + 1} OFFSET $${valores.length + 2}`;
+        consulta += ` ORDER BY ${ordenarPor} ${direccion} LIMIT $${valores.length + 1} OFFSET $${valores.length + 2}`;
 
         valores.push(cantidad, offset);
 
         const resultado = await pool.query(consulta, valores);
 
+        // Responder con los productos y la información de paginación
         res.json({
             pagina: numeroPagina,
             limite: cantidad,
+            total,
+            totalPaginas,
+            hayPaginaAnterior: numeroPagina > 1,
+            hayPaginaSiguiente: numeroPagina < totalPaginas,
             productos: resultado.rows
         });
+
 
     } catch (error) {
         next(error);
