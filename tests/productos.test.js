@@ -72,3 +72,43 @@ describe('GET /api/productos/:id', () => {
     });
 
 });
+
+
+describe('POST /api/productos', () => {
+
+    it('debería crear un producto correctamente', async () => {
+
+        const nuevoProducto = {
+            nombre: 'Producto de prueba automatizada',
+            precio: 45990,
+            stock: 10
+        };
+
+        const respuesta = await request(app)
+            .post('/api/productos')
+            .send(nuevoProducto);
+
+        expect(respuesta.status).toBe(201);
+
+        expect(respuesta.body).toHaveProperty('id');
+        expect(respuesta.body.nombre).toBe(nuevoProducto.nombre);
+
+    });
+
+    it('debería rechazar un producto sin nombre', async () => {
+
+        const nuevoProducto = {
+            precio: 45990,
+            stock: 10
+        };
+
+        const respuesta = await request(app)
+            .post('/api/productos')
+            .send(nuevoProducto);
+
+        expect(respuesta.status).toBe(400);
+
+    });
+
+});
+
