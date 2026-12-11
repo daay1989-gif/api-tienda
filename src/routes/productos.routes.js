@@ -13,6 +13,28 @@ import {
 
 const router = express.Router();
 
+
+/**
+ * @swagger
+ * /api/productos:
+ *   get:
+ *     summary: Obtener todos los productos
+ *     tags: [Productos]
+ *     responses:
+ *       200:
+ *         description: Lista de productos obtenida correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 productos:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Producto'
+ */
+
+
 // Rutas de productos
 router.get('/', obtenerProductos);
 

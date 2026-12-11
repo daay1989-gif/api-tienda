@@ -22,7 +22,35 @@ const opciones = {
                 name: 'Productos',
                 description: 'Operaciones relacionadas con los productos'
             }
-        ]
+        ],
+
+        components: {
+            schemas: {
+                Producto: {
+                    type: 'object',
+                    properties: {
+                        id: {
+                            type: 'integer',
+                            example: 1
+                        },
+                        nombre: {
+                            type: 'string',
+                            example: 'Notebook Lenovo'
+                        },
+                        precio: {
+                            type: 'number',
+                            format: 'float',
+                            example: 599990
+                        },
+                        stock: {
+                            type: 'integer',
+                            example: 5
+                        }
+                    },
+                    required: ['nombre', 'precio', 'stock']
+                }
+            }
+        }
     },
 
     apis: ['./src/routes/*.js']
