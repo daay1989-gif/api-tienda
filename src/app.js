@@ -2,10 +2,13 @@ import express from 'express';
 import { pool } from './config/db.js';
 import productosRoutes from './routes/productos.routes.js';
 import { manejarErrores } from './middlewares/manejarErrores.js';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './docs/swagger.js';
 
 const app = express();
 
 app.use(express.json());
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Ruta de saludo
 app.get('/api/saludo', (req, res) => {
