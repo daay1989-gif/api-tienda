@@ -24,8 +24,10 @@ const opciones = {
             }
         ],
 
+
         components: {
             schemas: {
+
                 Producto: {
                     type: 'object',
                     properties: {
@@ -46,11 +48,58 @@ const opciones = {
                             type: 'integer',
                             example: 5
                         }
+                    }
+                },
+
+                CrearProducto: {
+                    type: 'object',
+                    required: ['nombre', 'precio', 'stock'],
+                    properties: {
+                        nombre: {
+                            type: 'string',
+                            maxLength: 100,
+                            example: 'Notebook Lenovo'
+                        },
+                        precio: {
+                            type: 'number',
+                            exclusiveMinimum: 0,
+                            example: 599990
+                        },
+                        stock: {
+                            type: 'integer',
+                            minimum: 0,
+                            example: 5
+                        }
                     },
-                    required: ['nombre', 'precio', 'stock']
+                    additionalProperties: false
+                },
+
+                ActualizarProducto: {
+                    type: 'object',
+                    required: ['nombre', 'precio', 'stock'],
+                    properties: {
+                        nombre: {
+                            type: 'string',
+                            maxLength: 100,
+                            example: 'Notebook Lenovo'
+                        },
+                        precio: {
+                            type: 'number',
+                            exclusiveMinimum: 0,
+                            example: 599990
+                        },
+                        stock: {
+                            type: 'integer',
+                            minimum: 0,
+                            example: 5
+                        }
+                    },
+                    additionalProperties: false
                 }
+
             }
         }
+
     },
 
     apis: ['./src/routes/*.js']

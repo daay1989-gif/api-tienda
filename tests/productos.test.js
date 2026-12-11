@@ -305,32 +305,41 @@ describe('DELETE /api/productos/:id', () => {
 describe('GET /api/productos - filtros', () => {
 
 
-it('debería filtrar productos por nombre', async () => {
 
-    const productoCreado = await request(app)
-        .post('/api/productos')
-        .send({
-            nombre: 'Notebook Prueba Filtro XYZ',
-            precio: 500000,
-            stock: 10
-        });
+    it('debería filtrar productos por nombre', async () => {
 
-    expect(productoCreado.status).toBe(201);
-    expect(productoCreado.body).toHaveProperty('id');
+        // Generamos un nombre único para esta ejecución
+        const nombrePrueba = `Notebook Filtro ${Date.now()}`;
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ nombre: 'Notebook Prueba Filtro XYZ' });
+        const productoCreado = await request(app)
+            .post('/api/productos')
+            .send({
+                nombre: nombrePrueba,
+                precio: 500000,
+                stock: 10
+            });
 
-    expect(respuesta.status).toBe(200);
+        // Comprobamos que el producto se creó
+        expect(productoCreado.status).toBe(201);
+        expect(productoCreado.body).toHaveProperty('id');
 
-    expect(
-        respuesta.body.productos.some(
-            producto => Number(producto.id) === Number(productoCreado.body.id)
-        )
-    ).toBe(true);
+        // Buscamos utilizando el nombre único
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ nombre: nombrePrueba });
 
-});
+        expect(respuesta.status).toBe(200);
+        expect(respuesta.body.productos.length).toBeGreaterThan(0);
+
+        // Comprobamos que encontramos exactamente el producto creado
+        expect(
+            respuesta.body.productos.some(
+                producto => Number(producto.id) === Number(productoCreado.body.id)
+            )
+        ).toBe(true);
+
+    });
+
 
 
 
@@ -513,107 +522,107 @@ it('debería filtrar productos por nombre', async () => {
     });
 
 
-it('debería rechazar una página igual a cero', async () => {
+    it('debería rechazar una página igual a cero', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ pagina: 0 });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ pagina: 0 });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar una página negativa', async () => {
+    it('debería rechazar una página negativa', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ pagina: -1 });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ pagina: -1 });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar una página no numérica', async () => {
+    it('debería rechazar una página no numérica', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ pagina: 'abc' });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ pagina: 'abc' });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar un límite igual a cero', async () => {
+    it('debería rechazar un límite igual a cero', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ limite: 0 });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ limite: 0 });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar un límite superior a 100', async () => {
+    it('debería rechazar un límite superior a 100', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ limite: 150 });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ limite: 150 });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar un límite no numérico', async () => {
+    it('debería rechazar un límite no numérico', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ limite: 'abc' });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ limite: 'abc' });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
 
-it('debería rechazar un precio mínimo mayor que el máximo', async () => {
+    it('debería rechazar un precio mínimo mayor que el máximo', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({
-            precioMin: 500000,
-            precioMax: 100000
-        });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({
+                precioMin: 500000,
+                precioMax: 100000
+            });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar un filtro de stock inválido', async () => {
+    it('debería rechazar un filtro de stock inválido', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos')
-        .query({ stock: 'otro' });
+        const respuesta = await request(app)
+            .get('/api/productos')
+            .query({ stock: 'otro' });
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar una página repetida', async () => {
+    it('debería rechazar una página repetida', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos?pagina=1&pagina=2');
+        const respuesta = await request(app)
+            .get('/api/productos?pagina=1&pagina=2');
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
-it('debería rechazar un límite repetido', async () => {
+    it('debería rechazar un límite repetido', async () => {
 
-    const respuesta = await request(app)
-        .get('/api/productos?limite=10&limite=20');
+        const respuesta = await request(app)
+            .get('/api/productos?limite=10&limite=20');
 
-    expect(respuesta.status).toBe(400);
+        expect(respuesta.status).toBe(400);
 
-});
+    });
 
 
 });
