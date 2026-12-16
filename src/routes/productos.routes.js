@@ -14,6 +14,7 @@ import { validarId } from '../middlewares/validarId.js';
 const router = express.Router();
 
 
+
 /**
  * @swagger
  * /api/productos:
@@ -86,10 +87,13 @@ const router = express.Router();
  *     responses:
  *       200:
  *         description: Productos obtenidos correctamente
- *       400:
- *         description: Parámetros de búsqueda inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ListaProductos'
  */
 router.get('/', obtenerProductos);
+
 
 
 /**
@@ -108,12 +112,25 @@ router.get('/', obtenerProductos);
  *     responses:
  *       200:
  *         description: Producto encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Producto'
  *       400:
  *         description: ID inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Producto no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get('/:id', validarId, obtenerProductoPorId);
+
 
 /**
  * @swagger
@@ -179,6 +196,8 @@ router.post('/', validarProducto, crearProducto);
  */
 router.put('/:id', validarId, validarProducto, actualizarProducto);
 
+
+
 /**
  * @swagger
  * /api/productos/{id}:
@@ -197,8 +216,16 @@ router.put('/:id', validarId, validarProducto, actualizarProducto);
  *         description: Producto eliminado correctamente
  *       400:
  *         description: ID inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Producto no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.delete('/:id', validarId, eliminarProducto);
 

@@ -95,7 +95,54 @@ const opciones = {
                         }
                     },
                     additionalProperties: false
-                }
+                },
+
+                Error: {
+                    type: 'object',
+                    properties: {
+                        error: {
+                            type: 'string',
+                            example: 'Producto no encontrado'
+                        }
+                    }
+                },
+
+                ListaProductos: {
+                    type: 'object',
+                    properties: {
+                        productos: {
+                            type: 'array',
+                            items: {
+                                $ref: '#/components/schemas/Producto'
+                            }
+                        },
+                        total: {
+                            type: 'integer',
+                            example: 25
+                        },
+                        pagina: {
+                            type: 'integer',
+                            example: 1
+                        },
+                        limite: {
+                            type: 'integer',
+                            example: 10
+                        },
+                        totalPaginas: {
+                            type: 'integer',
+                            example: 3
+                        },
+                        tienePaginaAnterior: {
+                            type: 'boolean',
+                            example: false
+                        },
+                        tienePaginaSiguiente: {
+                            type: 'boolean',
+                            example: true
+                        }
+                    }
+                },
+
 
             }
         }
