@@ -41,7 +41,7 @@ API REST para administrar productos de una tienda, desarrollada con Node.js, Exp
 Clonar el repositorio:
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/daay1989-gif/api-tienda.git
 ```
 
 Ingresar a la carpeta:
