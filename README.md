@@ -104,4 +104,4 @@ El proyecto cuenta con 41 pruebas automatizadas utilizando Vitest y Supertest.
 
 ## Autor
 
-Proyecto personal de desarrollo para demostrar conocimientos en desarrollo backend y construcción de API REST.
+Proyecto personal de desarrollo del backend y construcción de API REST.
