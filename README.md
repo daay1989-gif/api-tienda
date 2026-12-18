@@ -1,6 +1,8 @@
 # API Tienda
 
-API REST para administrar productos de una tienda, desarrollada con Node.js, Express y PostgreSQL.
+API REST para administrar productos de una tienda, desarrollada con **Node.js, Express y PostgreSQL**.
+
+Proyecto personal orientado al desarrollo backend, aplicando arquitectura organizada, validaciones, manejo de errores, pruebas automatizadas y documentación interactiva.
 
 ## Tecnologías utilizadas
 
@@ -15,11 +17,8 @@ API REST para administrar productos de una tienda, desarrollada con Node.js, Exp
 
 ## Funcionalidades
 
-- Crear productos.
-- Consultar todos los productos.
+- Crear, consultar, actualizar y eliminar productos (CRUD).
 - Consultar productos por ID.
-- Actualizar productos.
-- Eliminar productos.
 - Buscar productos por nombre.
 - Filtrar por rango de precios.
 - Filtrar por disponibilidad de stock.
@@ -28,7 +27,7 @@ API REST para administrar productos de una tienda, desarrollada con Node.js, Exp
 - Validación de datos e identificadores.
 - Manejo centralizado de errores.
 - Documentación interactiva con Swagger.
-- Pruebas automatizadas.
+- 41 pruebas automatizadas.
 
 ## Requisitos
 
@@ -41,7 +40,7 @@ API REST para administrar productos de una tienda, desarrollada con Node.js, Exp
 Clonar el repositorio:
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/daay1989-gif/api-tienda.git
 ```
 
 Ingresar a la carpeta:
@@ -50,21 +49,42 @@ Ingresar a la carpeta:
 cd api-tienda
 ```
 
-Instalar dependencias:
+Instalar las dependencias:
 
 ```bash
 npm install
 ```
 
-Crear un archivo `.env` en la raíz del proyecto, utilizando `.env.example` como referencia.
+## Configuración
 
-Configurar las credenciales de PostgreSQL.
+Crear un archivo `.env` en la raíz del proyecto, tomando como referencia `.env.example`.
+
+Configurar las credenciales de PostgreSQL:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=api_tienda
+DB_USER=tu_usuario
+DB_PASSWORD=tu_contraseña
+```
+
+Reemplazar los valores de usuario y contraseña por las credenciales locales de PostgreSQL.
 
 ## Base de datos
 
-Crear una base de datos llamada `api_tienda`.
+Crear una base de datos llamada `api_tienda` en PostgreSQL.
 
-La tabla utilizada por el proyecto es `productos`.
+Crear la tabla `productos` ejecutando:
+
+```sql
+CREATE TABLE productos (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    precio NUMERIC(12, 2) NOT NULL CHECK (precio > 0),
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
+);
+```
 
 ## Ejecutar el servidor
 
@@ -78,7 +98,7 @@ Servidor local:
 
 ## Documentación Swagger
 
-Una vez iniciado el servidor, acceder a:
+Con el servidor iniciado, acceder a:
 
 `http://localhost:3000/api-docs`
 
@@ -100,8 +120,8 @@ Ejecutar:
 npm test
 ```
 
-El proyecto cuenta con 41 pruebas automatizadas utilizando Vitest y Supertest.
+El proyecto cuenta con **41 pruebas automatizadas** utilizando Vitest y Supertest.
 
 ## Autor
 
-Proyecto personal de desarrollo para demostrar conocimientos en desarrollo backend y construcción de API REST.
+Proyecto personal de desarrollo backend y construcción de API REST.
